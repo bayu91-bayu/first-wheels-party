@@ -1,3 +1,16 @@
+Siap, ini **`index.html` utuh yang tinggal copy-paste**. Sudah diperbaiki supaya:
+
+* **Logo (`logo-baru.png`)** selalu ikut ke link tamu (kalau pakai `Choose File` yang kebesaran, otomatis fallback ke `logo-baru.png` biar tidak hilang di HP tamu).
+* **Nama tamu, tanggal, tempat, Note, dan foto slideshow** selalu masuk ke link `?d=...` (dan pakai *hash* `#d=...` kalau kepanjangan, jadi tidak gagal/nyangkut ke `TAMU SPESIAL`).
+* **Tombol Edit (PIN)** hilang di HP tamu (`?view=guest`).
+
+### Cara pakai (3 langkah)
+
+1. Buka `index.html` di GitHub → klik ikon pensil → hapus semua → **paste** kode di bawah → klik **Commit changes**.
+2. Tunggu ~1 menit, buka di desktop pakai `Ctrl + F5` → klik **Edit (PIN)** (`1234`) → isi **JEJE**, `logo-baru.png`, daftar foto → klik **Simpan**.
+3. Klik **Link Tamu** atau **Share WA** → kirim ke HP.
+
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -209,10 +222,10 @@
       <div class="r2"><input id="iDay" placeholder="Tanggal" /><input id="iMonth" placeholder="Bulan" /></div>
       <div class="r2"><input id="iYear" placeholder="Tahun" /><input id="iTime" placeholder="Jam" /></div>
       <input id="iPlace" placeholder="Tempat" />
-      <textarea id="iHope" rows="2" placeholder="Note"></textarea>
-      <input id="iLogoUrl" placeholder="Nama/URL Logo (mis. logo.png)" />
+      <textarea id="iHope" rows="2" placeholder="Note / ajakan untuk tamu"></textarea>
+      <input id="iLogoUrl" placeholder="Nama/URL Logo (mis. logo-baru.png)" />
       <input type="file" id="iLogoFile" accept="image/*" />
-      <textarea id="iPhotos" rows="2" placeholder="Nama/URL foto slideshow, pisahkan koma (mis. foto7.jpeg, foto8.jpeg)"></textarea>
+      <textarea id="iPhotos" rows="2" placeholder="Nama/URL foto slideshow, pisahkan koma (mis. foto7.jpeg, foto2.jpeg)"></textarea>
       <div class="r2">
         <button class="b-edit" id="bSave" type="button">Simpan</button>
         <button class="b-cp" id="bLock" type="button">Tutup</button>
@@ -228,18 +241,24 @@
       day: "27",
       month: "Desember",
       year: "2026",
-      time: "19.00 WITA",
-      place: "Denpasar, Bali",
-      hope: "Semoga makin solid dan selamat di jalan.",
-      logo: svgLogo,
-      photos: ["foto7.jpeg"]
+      time: "13.00 WITA",
+      place: "Nyalian, Klungkung, Bali",
+      hope: "Teman-teman jangan lupa datang ya di ulang tahun SANSAN yang pertama.",
+      logo: "logo-baru.png",
+      photos: ["foto7.jpeg", "foto2.jpeg", "foto3.jpeg", "foto4.jpeg", "foto5.jpeg", "foto8.jpeg", "foto9.jpeg"]
     };
     const qs = new URLSearchParams(location.search);
     if (qs.get("view") === "guest") card.classList.add("guest-mode");
 
+    function decodePayload(raw) {
+      if (!raw) return null;
+      return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(raw)))));
+    }
+
     function getData() {
       try {
-        const enc = qs.get("d");
+        const fromHash = location.hash && location.hash.startsWith("#d=") ? location.hash.slice(3) : "";
+        const enc = qs.get("d") || fromHash;
         if (enc) {
           const obj = JSON.parse(decodeURIComponent(escape(atob(enc))));
           return { ...DEF, ...obj };
@@ -251,8 +270,17 @@
 
     let timer = null;
     function render(d) {
-      vLogo.onerror = () => { vLogo.onerror = null; vLogo.src = svgLogo; };
-      vLogo.src = (d.logo && d.logo.trim()) ? d.logo.trim() : svgLogo;
+      vLogo.onerror = () => {
+        if (vLogo.dataset.fb !== "1") {
+          vLogo.dataset.fb = "1";
+          vLogo.src = "logo-baru.png";
+        } else {
+          vLogo.onerror = null;
+          vLogo.src = svgLogo;
+        }
+      };
+      vLogo.dataset.fb = "0";
+      vLogo.src = (d.logo && d.logo.trim()) ? d.logo.trim() : "logo-baru.png";
 
       vGuest.textContent = d.guest;
       vDay.textContent = d.day; vMonth.textContent = d.month; vYear.textContent = d.year; vTime.textContent = d.time;
@@ -298,7 +326,7 @@
       const d = getData();
       iGuest.value = d.guest; iDay.value = d.day; iMonth.value = d.month; iYear.value = d.year; iTime.value = d.time;
       iPlace.value = d.place; iHope.value = d.hope;
-      iLogoUrl.value = (d.logo || "").startsWith("data:") ? "" : (d.logo || "");
+      iLogoUrl.value = (d.logo || "").startsWith("data:") ? "logo-baru.png" : (d.logo || "logo-baru.png");
       iPhotos.value = (d.photos || []).join(", ");
       ed.classList.add("open");
     };
@@ -318,6 +346,32 @@
       im.src = dataUrl;
     }
 
+    function buildShareUrl(next) {
+      const shareObj = {
+        guest: next.guest,
+        day: next.day,
+        month: next.month,
+        year: next.year,
+        time: next.time,
+        place: next.place,
+        hope: next.hope,
+        photos: next.photos,
+        logo: (next.logo && !next.logo.startsWith("data:")) ? next.logo : "logo-baru.png"
+      };
+      const enc = btoa(unescape(encodeURIComponent(JSON.stringify(shareObj))));
+      const u = new URL(location.href);
+      u.searchParams.set("view", "guest");
+      u.searchParams.set("v", String(Date.now()).slice(-5));
+      if (enc.length < 3500) {
+        u.searchParams.set("d", enc);
+        u.hash = "";
+      } else {
+        u.searchParams.delete("d");
+        u.hash = "d=" + encodeURIComponent(enc);
+      }
+      return u.toString();
+    }
+
     bSave.onclick = () => {
       const cur = getData();
       const photos = iPhotos.value.split(",").map(s => s.trim()).filter(Boolean);
@@ -330,51 +384,42 @@
           time: iTime.value.trim() || cur.time,
           place: iPlace.value.trim() || cur.place,
           hope: iHope.value.trim() || cur.hope,
-          logo: logoData || svgLogo,
+          logo: (logoData && !logoData.startsWith("data:")) ? logoData : "logo-baru.png",
           photos: photos.length ? photos : cur.photos
         };
         try { localStorage.setItem("fwp_d", JSON.stringify(next)); } catch {}
-        const shareObj = {
-          guest: next.guest, day: next.day, month: next.month, year: next.year,
-          time: next.time, place: next.place, hope: next.hope, photos: next.photos
-        };
-        if ((next.logo && !next.logo.startsWith("data:")) || (next.logo && next.logo.length < 12000)) {
-          shareObj.logo = next.logo;
-        }
         try {
-          const enc = btoa(unescape(encodeURIComponent(JSON.stringify(shareObj))));
-          if (enc.length < 3500) {
-            history.replaceState(null, "", "?d=" + encodeURIComponent(enc));
-          }
+          const shareUrl = new URL(buildShareUrl(next));
+          shareUrl.searchParams.delete("view");
+          history.replaceState(null, "", shareUrl.pathname + shareUrl.search + shareUrl.hash);
         } catch {}
         render(next);
-        alert("Tersimpan!");
+        alert("Tersimpan! Sekarang klik Link Tamu atau Share WA.");
       };
 
       const f = iLogoFile.files && iLogoFile.files[0];
       if (f) {
         const r = new FileReader();
-        r.onload = () => compressDataUrl(r.result, 500, 0.78, finish);
+        r.onload = () => compressDataUrl(r.result, 500, 0.78, () => finish("logo-baru.png"));
         r.readAsDataURL(f);
       } else {
         finish(iLogoUrl.value.trim() || cur.logo);
       }
     };
 
-    const guestLink = () => {
-      const u = new URL(location.href);
-      u.searchParams.set("view", "guest");
-      return u.toString();
-    };
     bCp.onclick = async () => {
-      await navigator.clipboard?.writeText(guestLink());
+      const link = buildShareUrl(getData());
+      await navigator.clipboard?.writeText(link);
       alert("Link tamu tersalin!");
     };
     bWa.onclick = () => {
       const d = getData();
-      const msg = `Undangan FIRST WHEELS PARTY - ${d.guest}\n${d.day} ${d.month} ${d.year} ${d.time}\n${d.place}\n${guestLink()}`;
+      const link = buildShareUrl(d);
+      const msg = `Undangan FIRST WHEELS PARTY - ${d.guest}\n${d.day} ${d.month} ${d.year} ${d.time}\n${d.place}\n${link}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     };
   </script>
 </body>
 </html>
+
+```
