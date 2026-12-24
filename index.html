@@ -56,6 +56,7 @@
       border-radius: 12px;
       background: var(--blue);
       border: 2px solid var(--yellow);
+      display: block;
     }
     .guest {
       margin-top: 10px;
@@ -74,6 +75,7 @@
       flex-direction: column;
       gap: 10px;
     }
+    .slide-wrap { position: relative; }
     .slide {
       width: 100%;
       aspect-ratio: 3 / 4;
@@ -93,6 +95,21 @@
       display: none;
     }
     .slide img.on { display: block; }
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      border: none;
+      padding: 0;
+    }
+    .dot.on { background: var(--orange); width: 20px; }
     .grid4 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -169,7 +186,10 @@
       <div class="guest" id="vGuest">Nama Undangan</div>
     </div>
     <div class="bd">
-      <div class="slide" id="slide"></div>
+      <div class="slide-wrap">
+        <div class="slide" id="slide"></div>
+        <div class="dots" id="dots"></div>
+      </div>
       <div class="grid4">
         <div class="box"><div class="lbl">TGL</div><div class="val" id="vDay">-</div></div>
         <div class="box"><div class="lbl">BLN</div><div class="val" id="vMonth">-</div></div>
@@ -190,9 +210,9 @@
       <div class="r2"><input id="iYear" placeholder="Tahun" /><input id="iTime" placeholder="Jam" /></div>
       <input id="iPlace" placeholder="Tempat" />
       <textarea id="iHope" rows="2" placeholder="Harapan ke depan"></textarea>
-      <input id="iLogoUrl" placeholder="URL Logo (opsional, atau upload di bawah)" />
+      <input id="iLogoUrl" placeholder="Nama/URL Logo (mis. logo.png)" />
       <input type="file" id="iLogoFile" accept="image/*" />
-      <textarea id="iPhotos" rows="2" placeholder="URL foto slideshow, pisahkan koma"></textarea>
+      <textarea id="iPhotos" rows="2" placeholder="Nama/URL foto slideshow, pisahkan koma (mis. foto7.jpeg, foto8.jpeg)"></textarea>
       <div class="r2">
         <button class="b-edit" id="bSave" type="button">Simpan</button>
         <button class="b-cp" id="bLock" type="button">Tutup</button>
@@ -212,12 +232,11 @@
       place: "Denpasar, Bali",
       hope: "Semoga makin solid dan selamat di jalan.",
       logo: svgLogo,
-      photos: [
-        "foto7.jpeg"
-      ]
+      photos: ["foto7.jpeg"]
     };
     const qs = new URLSearchParams(location.search);
     if (qs.get("view") === "guest") card.classList.add("guest-mode");
+
     function getData() {
       try {
         const enc = qs.get("d");
@@ -229,25 +248,51 @@
       try { return { ...DEF, ...JSON.parse(localStorage.getItem("fwp_d") || "{}") }; }
       catch { return { ...DEF }; }
     }
+
     let timer = null;
     function render(d) {
-      vLogo.src = d.logo || DEF.logo;
+      vLogo.onerror = () => { vLogo.onerror = null; vLogo.src = svgLogo; };
+      vLogo.src = (d.logo && d.logo.trim()) ? d.logo.trim() : svgLogo;
+
       vGuest.textContent = d.guest;
       vDay.textContent = d.day; vMonth.textContent = d.month; vYear.textContent = d.year; vTime.textContent = d.time;
       vPlace.textContent = d.place; vHope.textContent = d.hope;
-      const list = (d.photos && d.photos.length) ? d.photos : DEF.photos;
+
+      const list = (Array.isArray(d.photos) && d.photos.length) ? d.photos : DEF.photos;
       slide.innerHTML = list.map((u, i) => `<img src="${u}" class="${i===0?'on':''}" alt="Foto ${i+1}">`).join("");
+      slide.querySelectorAll("img").forEach(img => {
+        img.onerror = () => {
+          img.onerror = null;
+          img.alt = "Foto gagal dimuat: " + img.getAttribute("src");
+        };
+      });
+
+      dots.innerHTML = list.length > 1
+        ? list.map((_, i) => `<button type="button" class="dot ${i===0?'on':''}" data-i="${i}" aria-label="Slide ${i+1}"></button>`).join("")
+        : "";
+
       clearInterval(timer);
-      let i = 0;
-      timer = setInterval(() => {
+      let curIdx = 0;
+      const showSlide = (idx) => {
         const imgs = slide.querySelectorAll("img");
-        if (imgs.length < 2) return;
-        imgs[i].classList.remove("on");
-        i = (i + 1) % imgs.length;
-        imgs[i].classList.add("on");
-      }, 3000);
+        const dotEls = dots.querySelectorAll(".dot");
+        if (!imgs.length) return;
+        imgs.forEach((el, k) => el.classList.toggle("on", k === idx));
+        dotEls.forEach((el, k) => el.classList.toggle("on", k === idx));
+        curIdx = idx;
+      };
+
+      dots.querySelectorAll(".dot").forEach(btn => {
+        btn.onclick = () => showSlide(Number(btn.dataset.i));
+      });
+
+      if (list.length > 1) {
+        timer = setInterval(() => showSlide((curIdx + 1) % list.length), 3000);
+      }
     }
+
     render(getData());
+
     bEdit.onclick = () => {
       if (prompt("PIN (awal 1234):") !== (localStorage.getItem(PIN_KEY) || "1234")) return alert("PIN salah");
       const d = getData();
@@ -258,9 +303,25 @@
       ed.classList.add("open");
     };
     bLock.onclick = () => ed.classList.remove("open");
+
+    function compressDataUrl(dataUrl, maxW, quality, cb) {
+      const im = new Image();
+      im.onload = () => {
+        const scale = Math.min(1, maxW / im.width);
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(im.width * scale);
+        cv.height = Math.round(im.height * scale);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        cb(cv.toDataURL("image/jpeg", quality));
+      };
+      im.onerror = () => cb(dataUrl);
+      im.src = dataUrl;
+    }
+
     bSave.onclick = () => {
       const cur = getData();
-      const apply = (logoData) => {
+      const photos = iPhotos.value.split(",").map(s => s.trim()).filter(Boolean);
+      const finish = (logoData) => {
         const next = {
           guest: iGuest.value.trim() || cur.guest,
           day: iDay.value.trim() || cur.day,
@@ -269,28 +330,37 @@
           time: iTime.value.trim() || cur.time,
           place: iPlace.value.trim() || cur.place,
           hope: iHope.value.trim() || cur.hope,
-          logo: logoData,
-          photos: iPhotos.value.split(",").map(s => s.trim()).filter(Boolean)
+          logo: logoData || svgLogo,
+          photos: photos.length ? photos : cur.photos
         };
-        localStorage.setItem("fwp_d", JSON.stringify(next));
+        try { localStorage.setItem("fwp_d", JSON.stringify(next)); } catch {}
         const shareObj = {
           guest: next.guest, day: next.day, month: next.month, year: next.year,
           time: next.time, place: next.place, hope: next.hope, photos: next.photos
         };
-        const enc = btoa(unescape(encodeURIComponent(JSON.stringify(shareObj))));
-        history.replaceState(null, "", "?d=" + encodeURIComponent(enc));
+        if ((next.logo && !next.logo.startsWith("data:")) || (next.logo && next.logo.length < 12000)) {
+          shareObj.logo = next.logo;
+        }
+        try {
+          const enc = btoa(unescape(encodeURIComponent(JSON.stringify(shareObj))));
+          if (enc.length < 3500) {
+            history.replaceState(null, "", "?d=" + encodeURIComponent(enc));
+          }
+        } catch {}
         render(next);
         alert("Tersimpan!");
       };
-      const f = iLogoFile.files[0];
+
+      const f = iLogoFile.files && iLogoFile.files[0];
       if (f) {
         const r = new FileReader();
-        r.onload = () => apply(r.result);
+        r.onload = () => compressDataUrl(r.result, 500, 0.78, finish);
         r.readAsDataURL(f);
       } else {
-        apply(iLogoUrl.value.trim() || cur.logo);
+        finish(iLogoUrl.value.trim() || cur.logo);
       }
     };
+
     const guestLink = () => {
       const u = new URL(location.href);
       u.searchParams.set("view", "guest");
@@ -302,10 +372,7 @@
     };
     bWa.onclick = () => {
       const d = getData();
-      const msg = `Undangan FIRST WHEELS PARTY - ${d.guest}
-${d.day} ${d.month} ${d.year} ${d.time}
-${d.place}
-${guestLink()}`;
+      const msg = `Undangan FIRST WHEELS PARTY - ${d.guest}\n${d.day} ${d.month} ${d.year} ${d.time}\n${d.place}\n${guestLink()}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     };
   </script>
