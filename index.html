@@ -21,6 +21,65 @@
       padding: 10px;
       min-height: 100vh;
     }
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at top, var(--blue), #050d1c 78%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      gap: 14px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    .splash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .logo-trigger {
+      appearance: none;
+      -webkit-tap-highlight-color: transparent;
+      background: var(--blue);
+      border: 3px solid var(--yellow);
+      border-radius: 20px;
+      padding: 14px 18px;
+      width: 100%;
+      max-width: 340px;
+      cursor: pointer;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(250, 204, 21, 0.55);
+      animation: logoPulse 2s infinite;
+      transition: transform 0.16s ease;
+    }
+    .logo-trigger:active { transform: scale(0.95); }
+    .logo-trigger img {
+      width: 100%;
+      max-height: 140px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+    @keyframes logoPulse {
+      0% { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      70% { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 16px rgba(250, 204, 21, 0); }
+      100% { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(250, 204, 21, 0); }
+    }
+    .splash-guest {
+      color: var(--yellow);
+      font-size: 14px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      text-align: center;
+    }
+    .splash-hint {
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+    }
     .card {
       width: 100%;
       max-width: 430px;
@@ -74,28 +133,6 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-    }
-    .music-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #0b1c3d;
-      color: #fff;
-      border: 2px solid var(--yellow);
-      border-radius: 12px;
-      padding: 8px 10px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .b-music {
-      background: var(--red);
-      color: var(--yellow);
-      padding: 7px 12px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 900;
-      white-space: nowrap;
     }
     .slide-wrap { position: relative; }
     .slide {
@@ -201,6 +238,13 @@
   </style>
 </head>
 <body>
+  <div class="splash" id="splash">
+    <div class="splash-guest" id="sGuest">Tamu Spesial</div>
+    <button class="logo-trigger" id="bOpenLogo" type="button" aria-label="Ketuk logo untuk membuka undangan">
+      <img id="sLogo" alt="Logo First Wheels Party" />
+    </button>
+    <div class="splash-hint">Ketuk logo untuk membuka undangan</div>
+  </div>
   <div class="card" id="card">
     <div class="chk"></div>
     <div class="hd">
@@ -208,10 +252,6 @@
       <div class="guest" id="vGuest">Nama Undangan</div>
     </div>
     <div class="bd">
-      <div class="music-bar">
-        <span id="vMusicStatus">Musik: memuat...</span>
-        <button class="b-music" id="bMusic" type="button">Play Musik</button>
-      </div>
       <div class="slide-wrap">
         <div class="slide" id="slide"></div>
         <div class="dots" id="dots"></div>
@@ -266,8 +306,6 @@
     const qs = new URLSearchParams(location.search);
     if (qs.get("view") === "guest") card.classList.add("guest-mode");
 
-    let audioBroken = false;
-
     function getData() {
       try {
         const fromHash = location.hash && location.hash.startsWith("#d=") ? location.hash.slice(3) : "";
@@ -281,68 +319,44 @@
       catch { return { ...DEF }; }
     }
 
-    function syncMusicLabel() {
-      if (!bgm.getAttribute("src")) {
-        vMusicStatus.textContent = "Musik: tidak diatur";
-        bMusic.textContent = "Play Musik";
-        return;
-      }
-      if (audioBroken) {
-        vMusicStatus.textContent = "Musik: file tidak ditemukan";
-        bMusic.textContent = "Coba Lagi";
-        return;
-      }
-      if (bgm.paused) {
-        vMusicStatus.textContent = "Musik: ketuk layar / Play";
-        bMusic.textContent = "Play Musik";
-      } else {
-        vMusicStatus.textContent = "Musik: sedang diputar";
-        bMusic.textContent = "Pause";
-      }
-    }
-
-    async function tryPlayMusic(manual = false) {
+    async function tryPlayMusic() {
       const src = bgm.getAttribute("src");
       if (!src) return;
-      audioBroken = false;
       try {
-        bgm.load();
         await bgm.play();
-        syncMusicLabel();
-      } catch {
-        if (manual && bgm.error) {
-          audioBroken = true;
-        }
-        syncMusicLabel();
-      }
+      } catch {}
     }
 
     let timer = null;
     function render(d) {
-      vLogo.onerror = () => {
-        if (vLogo.dataset.fb !== "1") {
-          vLogo.dataset.fb = "1";
-          vLogo.src = "logo-baru.png";
-        } else {
-          vLogo.onerror = null;
-          vLogo.src = svgLogo;
-        }
+      const primaryLogo = (d.logo && d.logo.trim()) ? d.logo.trim() : "logo-baru.png";
+      const setLogo = (el) => {
+        el.onerror = () => {
+          if (el.dataset.fb === "0") {
+            el.dataset.fb = "1";
+            el.src = "logo-baru.png";
+          } else if (el.dataset.fb === "1") {
+            el.dataset.fb = "2";
+            el.src = "logo.png";
+          } else {
+            el.onerror = null;
+            el.src = svgLogo;
+          }
+        };
+        el.dataset.fb = "0";
+        el.src = primaryLogo;
       };
-      vLogo.dataset.fb = "0";
-      vLogo.src = (d.logo && d.logo.trim()) ? d.logo.trim() : "logo-baru.png";
+      setLogo(vLogo);
+      setLogo(sLogo);
 
-      const musicUrl = (d.music || "").trim();
-      audioBroken = false;
-      if (musicUrl) {
-        if (bgm.getAttribute("src") !== musicUrl) {
-          bgm.setAttribute("src", musicUrl);
-        }
-      } else {
-        bgm.removeAttribute("src");
+      const musicUrl = (d.music || "lagu.mp3").trim();
+      if (bgm.getAttribute("src") !== musicUrl) {
+        bgm.setAttribute("src", musicUrl);
+        bgm.load();
       }
-      syncMusicLabel();
 
       vGuest.textContent = d.guest;
+      sGuest.textContent = "Undangan untuk " + d.guest;
       vDay.textContent = d.day; vMonth.textContent = d.month; vYear.textContent = d.year; vTime.textContent = d.time;
       vPlace.textContent = d.place; vHope.textContent = d.hope;
 
@@ -380,28 +394,15 @@
     }
 
     render(getData());
-    window.addEventListener("load", () => { tryPlayMusic(false); });
 
-    bMusic.onclick = async (e) => {
-      e.stopPropagation();
-      if (!bgm.getAttribute("src")) return;
-      if (!bgm.paused) {
-        bgm.pause();
-        syncMusicLabel();
-      } else {
-        await tryPlayMusic(true);
-      }
+    bOpenLogo.onclick = async () => {
+      splash.classList.add("hide");
+      await tryPlayMusic();
     };
-    bgm.addEventListener("play", syncMusicLabel);
-    bgm.addEventListener("pause", syncMusicLabel);
-    bgm.addEventListener("error", () => {
-      audioBroken = true;
-      syncMusicLabel();
-    });
 
     const unlockAudio = () => {
-      if (bgm.getAttribute("src") && bgm.paused && !audioBroken) {
-        tryPlayMusic(false);
+      if (bgm.getAttribute("src") && bgm.paused) {
+        tryPlayMusic();
       }
     };
     document.addEventListener("pointerdown", unlockAudio, { passive: true });
@@ -428,7 +429,7 @@
         time: next.time,
         place: next.place,
         hope: next.hope,
-        music: next.music || "",
+        music: next.music || "lagu.mp3",
         photos: next.photos,
         logo: (next.logo && !next.logo.startsWith("data:")) ? next.logo : "logo-baru.png"
       };
@@ -458,7 +459,7 @@
         time: iTime.value.trim() || cur.time,
         place: iPlace.value.trim() || cur.place,
         hope: iHope.value.trim() || cur.hope,
-        music: iMusic.value.trim(),
+        music: (iMusic.value || "lagu.mp3").trim(),
         logo: (logoVal && !logoVal.startsWith("data:")) ? logoVal : "logo-baru.png",
         photos: photos.length ? photos : cur.photos
       };
@@ -469,7 +470,7 @@
         history.replaceState(null, "", shareUrl.pathname + shareUrl.search + shareUrl.hash);
       } catch {}
       render(next);
-      tryPlayMusic(false);
+      tryPlayMusic();
       alert("Tersimpan! Sekarang klik Link Tamu atau Share WA.");
     };
 
