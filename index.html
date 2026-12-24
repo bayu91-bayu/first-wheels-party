@@ -34,11 +34,7 @@
       gap: 14px;
       transition: opacity 0.35s ease, visibility 0.35s ease;
     }
-    .splash.hide {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+    .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
     .logo-trigger {
       appearance: none;
       -webkit-tap-highlight-color: transparent;
@@ -49,37 +45,19 @@
       width: 100%;
       max-width: 340px;
       cursor: pointer;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(250, 204, 21, 0.55);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
       animation: logoPulse 2s infinite;
       transition: transform 0.16s ease;
     }
     .logo-trigger:active { transform: scale(0.95); }
-    .logo-trigger img {
-      width: 100%;
-      max-height: 140px;
-      object-fit: contain;
-      display: block;
-      pointer-events: none;
-    }
+    .logo-trigger img { width: 100%; max-height: 140px; object-fit: contain; display: block; pointer-events: none; }
     @keyframes logoPulse {
       0% { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(250, 204, 21, 0.55); }
       70% { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 16px rgba(250, 204, 21, 0); }
       100% { box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 0 rgba(250, 204, 21, 0); }
     }
-    .splash-guest {
-      color: var(--yellow);
-      font-size: 14px;
-      font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      text-align: center;
-    }
-    .splash-hint {
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 12px;
-      font-weight: 600;
-      text-align: center;
-    }
+    .splash-guest { color: var(--yellow); font-size: 14px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.8px; text-align: center; }
+    .splash-hint { color: rgba(255, 255, 255, 0.85); font-size: 12px; font-weight: 600; text-align: center; }
     .card {
       width: 100%;
       max-width: 430px;
@@ -102,145 +80,33 @@
       background-size: 12px 12px;
       background-position: 0 0, 0 6px, 6px -6px, -6px 0;
     }
-    .hd {
-      background: linear-gradient(135deg, var(--blue), var(--dark));
-      padding: 12px;
-      text-align: center;
-      border-bottom: 4px solid var(--orange);
-    }
-    .logo {
-      width: 100%;
-      max-height: 104px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: var(--blue);
-      border: 2px solid var(--yellow);
-      display: block;
-    }
-    .guest {
-      margin-top: 10px;
-      background: linear-gradient(90deg, var(--red), var(--orange));
-      color: var(--yellow);
-      font-weight: 900;
-      font-size: 17px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 2px solid var(--yellow);
-      text-transform: uppercase;
-    }
-    .bd {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .hd { background: linear-gradient(135deg, var(--blue), var(--dark)); padding: 12px; text-align: center; border-bottom: 4px solid var(--orange); }
+    .logo { width: 100%; max-height: 104px; object-fit: contain; border-radius: 12px; background: var(--blue); border: 2px solid var(--yellow); display: block; }
+    .guest { margin-top: 10px; background: linear-gradient(90deg, var(--red), var(--orange)); color: var(--yellow); font-weight: 900; font-size: 17px; padding: 8px 12px; border-radius: 12px; border: 2px solid var(--yellow); text-transform: uppercase; }
+    .bd { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
     .slide-wrap { position: relative; }
-    .slide {
-      width: 100%;
-      aspect-ratio: 3 / 4;
-      max-height: 520px;
-      border-radius: 14px;
-      overflow: hidden;
-      border: 3px solid var(--blue);
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .slide img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: none;
-    }
+    .slide { width: 100%; aspect-ratio: 3 / 4; max-height: 520px; border-radius: 14px; overflow: hidden; border: 3px solid var(--blue); background: #fff; display: flex; align-items: center; justify-content: center; }
+    .slide img { width: 100%; height: 100%; object-fit: contain; display: none; }
     .slide img.on { display: block; }
-    .dots {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 6px;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: #cbd5e1;
-      border: none;
-      padding: 0;
-    }
+    .dots { display: flex; justify-content: center; gap: 6px; margin-top: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 999px; background: #cbd5e1; border: none; padding: 0; }
     .dot.on { background: var(--orange); width: 20px; }
-    .grid4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .box {
-      background: #eff6ff;
-      border-bottom: 3px solid var(--orange);
-      border-radius: 10px;
-      padding: 8px 4px;
-      text-align: center;
-    }
+    .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .box { background: #eff6ff; border-bottom: 3px solid var(--orange); border-radius: 10px; padding: 8px 4px; text-align: center; }
     .lbl { font-size: 10px; font-weight: 800; color: var(--blue); }
     .val { font-size: 12px; font-weight: 900; margin-top: 2px; color: #0f172a; }
-    .info {
-      background: #fff7ed;
-      border-left: 4px solid var(--red);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 13px;
-      color: #0f172a;
-    }
-    .hope {
-      background: #fef2f2;
-      border: 2px dashed var(--orange);
-      border-radius: 12px;
-      padding: 9px 11px;
-      font-size: 13px;
-      line-height: 1.45;
-      color: #0f172a;
-    }
-    .btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 6px;
-    }
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 6px;
-      font-weight: 800;
-      font-size: 12px;
-      color: #fff;
-      cursor: pointer;
-    }
+    .info { background: #fff7ed; border-left: 4px solid var(--red); border-radius: 10px; padding: 9px 11px; font-size: 13px; color: #0f172a; }
+    .hope { background: #fef2f2; border: 2px dashed var(--orange); border-radius: 12px; padding: 9px 11px; font-size: 13px; line-height: 1.45; color: #0f172a; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    button { border: none; border-radius: 10px; padding: 10px 6px; font-weight: 800; font-size: 12px; color: #fff; cursor: pointer; }
     .b-edit { background: var(--blue); }
     .b-wa { background: #16a34a; }
     .b-cp { background: var(--orange); }
-    .ed {
-      display: none;
-      flex-direction: column;
-      gap: 7px;
-      padding: 12px;
-      background: #f1f5f9;
-      border-top: 3px solid var(--blue);
-    }
+    .ed { display: none; flex-direction: column; gap: 7px; padding: 12px; background: #f1f5f9; border-top: 3px solid var(--blue); }
     .ed.open { display: flex; }
-    .ed input, .ed textarea {
-      width: 100%;
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid #94a3b8;
-      font-size: 13px;
-    }
+    .ed input, .ed textarea { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid #94a3b8; font-size: 13px; }
     .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .guest-mode .btns,
-    .guest-mode .b-edit,
-    .guest-mode .b-wa,
-    .guest-mode .b-cp,
-    .guest-mode .ed {
-      display: none !important;
-    }
+    .guest-mode .btns, .guest-mode .ed { display: none !important; }
   </style>
 </head>
 <body>
@@ -283,9 +149,8 @@
       <input id="iPlace" placeholder="Tempat" />
       <textarea id="iHope" rows="2" placeholder="Note / ajakan untuk tamu"></textarea>
       <input id="iLogoUrl" placeholder="Nama/URL Logo (mis. logo-baru.png)" />
-      <input type="file" id="iLogoFile" accept="image/*" />
       <input id="iMusic" placeholder="Nama/URL lagu MP3 (mis. lagu.mp3)" />
-      <textarea id="iPhotos" rows="2" placeholder="Nama/URL foto slideshow, pisahkan koma (mis. foto7.jpeg, foto2.jpeg)"></textarea>
+      <textarea id="iPhotos" rows="2" placeholder="Nama/URL foto slideshow, pisahkan koma"></textarea>
       <div class="r2">
         <button class="b-edit" id="bSave" type="button">Simpan</button>
         <button class="b-cp" id="bLock" type="button">Tutup</button>
@@ -310,25 +175,32 @@
       photos: ["foto7.jpeg", "foto2.jpeg", "foto3.jpeg", "foto4.jpeg", "foto5.jpeg", "foto8.jpeg", "foto9.jpeg"]
     };
     const qs = new URLSearchParams(location.search);
+    const toGuest = qs.get("to");
     const hasSharePayload = Boolean(qs.get("d") || (location.hash && location.hash.startsWith("#d=")));
-    const isGuestView = qs.get("view") === "guest" || (hasSharePayload && qs.get("host") !== "1");
+    const isGuestView = qs.get("view") === "guest" || Boolean(toGuest) || (hasSharePayload && qs.get("host") !== "1");
     if (isGuestView) card.classList.add("guest-mode");
 
     function getData() {
+      let base = { ...DEF };
       try {
         const fromHash = location.hash && location.hash.startsWith("#d=") ? location.hash.slice(3) : "";
         const enc = qs.get("d") || fromHash;
         if (enc) {
           const obj = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(enc)))));
-          return { ...DEF, ...obj };
+          base = { ...base, ...obj };
+        } else {
+          const saved = JSON.parse(localStorage.getItem("fwp_d") || "{}");
+          base = { ...base, ...saved };
         }
       } catch {}
-      try { return { ...DEF, ...JSON.parse(localStorage.getItem("fwp_d") || "{}") }; }
-      catch { return { ...DEF }; }
+      if (toGuest && toGuest.trim()) {
+        base.guest = decodeURIComponent(toGuest.trim().replace(/\+/g, " "));
+      }
+      return base;
     }
 
     async function tryPlayMusic() {
-      const src = (bgm.getAttribute("src") || "lagu.mp3").trim();
+      const src = (bgm.dataset.src || "lagu.mp3").trim();
       if (!src) return;
       bgm.muted = false;
       bgm.volume = 1;
@@ -343,16 +215,9 @@
       const primaryLogo = (d.logo && d.logo.trim()) ? d.logo.trim() : "logo-baru.png";
       const setLogo = (el) => {
         el.onerror = () => {
-          if (el.dataset.fb === "0") {
-            el.dataset.fb = "1";
-            el.src = "logo-baru.png";
-          } else if (el.dataset.fb === "1") {
-            el.dataset.fb = "2";
-            el.src = "logo.png";
-          } else {
-            el.onerror = null;
-            el.src = svgLogo;
-          }
+          if (el.dataset.fb === "0") { el.dataset.fb = "1"; el.src = "logo-baru.png"; }
+          else if (el.dataset.fb === "1") { el.dataset.fb = "2"; el.src = "logo.png"; }
+          else { el.onerror = null; el.src = svgLogo; }
         };
         el.dataset.fb = "0";
         el.src = primaryLogo;
@@ -374,13 +239,6 @@
 
       const list = (Array.isArray(d.photos) && d.photos.length) ? d.photos : DEF.photos;
       slide.innerHTML = list.map((u, i) => `<img src="${u}" class="${i===0?'on':''}" alt="Foto ${i+1}">`).join("");
-      slide.querySelectorAll("img").forEach(img => {
-        img.onerror = () => {
-          img.onerror = null;
-          img.alt = "Foto gagal dimuat: " + img.getAttribute("src");
-        };
-      });
-
       dots.innerHTML = list.length > 1
         ? list.map((_, i) => `<button type="button" class="dot ${i===0?'on':''}" data-i="${i}" aria-label="Slide ${i+1}"></button>`).join("")
         : "";
@@ -395,14 +253,8 @@
         dotEls.forEach((el, k) => el.classList.toggle("on", k === idx));
         curIdx = idx;
       };
-
-      dots.querySelectorAll(".dot").forEach(btn => {
-        btn.onclick = () => showSlide(Number(btn.dataset.i));
-      });
-
-      if (list.length > 1) {
-        timer = setInterval(() => showSlide((curIdx + 1) % list.length), 3000);
-      }
+      dots.querySelectorAll(".dot").forEach(btn => { btn.onclick = () => showSlide(Number(btn.dataset.i)); });
+      if (list.length > 1) timer = setInterval(() => showSlide((curIdx + 1) % list.length), 3000);
     }
 
     render(getData());
@@ -411,12 +263,7 @@
       splash.classList.add("hide");
       await tryPlayMusic();
     };
-
-    const unlockAudio = () => {
-      if (bgm.paused) {
-        tryPlayMusic();
-      }
-    };
+    const unlockAudio = () => { if (bgm.paused) tryPlayMusic(); };
     document.addEventListener("pointerdown", unlockAudio, { passive: true });
     document.addEventListener("touchstart", unlockAudio, { passive: true });
 
@@ -425,45 +272,22 @@
       const d = getData();
       iGuest.value = d.guest; iDay.value = d.day; iMonth.value = d.month; iYear.value = d.year; iTime.value = d.time;
       iPlace.value = d.place; iHope.value = d.hope;
-      iLogoUrl.value = (d.logo || "").startsWith("data:") ? "logo-baru.png" : (d.logo || "logo-baru.png");
+      iLogoUrl.value = d.logo || "logo-baru.png";
       iMusic.value = d.music || "lagu.mp3";
       iPhotos.value = (d.photos || []).join(", ");
       ed.classList.add("open");
     };
     bLock.onclick = () => ed.classList.remove("open");
 
-    function buildShareUrl(next) {
-      const shareObj = {
-        guest: next.guest,
-        day: next.day,
-        month: next.month,
-        year: next.year,
-        time: next.time,
-        place: next.place,
-        hope: next.hope,
-        music: next.music || "lagu.mp3",
-        photos: next.photos,
-        logo: (next.logo && !next.logo.startsWith("data:")) ? next.logo : "logo-baru.png"
-      };
-      const enc = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(shareObj)))));
-      const u = new URL(location.href);
-      u.searchParams.delete("host");
-      u.searchParams.set("view", "guest");
-      u.searchParams.set("v", String(Date.now()).slice(-5));
-      if (enc.length < 3500) {
-        u.searchParams.set("d", enc);
-        u.hash = "";
-      } else {
-        u.searchParams.delete("d");
-        u.hash = "d=" + enc;
-      }
-      return u.toString();
+    function buildShortGuestUrl(d) {
+      const base = `${location.origin}${location.pathname}`;
+      const name = encodeURIComponent((d.guest || "Tamu Spesial").trim()).replace(/%20/g, "+");
+      return `${base}?to=${name}`;
     }
 
     bSave.onclick = () => {
       const cur = getData();
       const photos = iPhotos.value.split(",").map(s => s.trim()).filter(Boolean);
-      const logoVal = iLogoUrl.value.trim();
       const next = {
         guest: iGuest.value.trim() || cur.guest,
         day: iDay.value.trim() || cur.day,
@@ -473,28 +297,22 @@
         place: iPlace.value.trim() || cur.place,
         hope: iHope.value.trim() || cur.hope,
         music: (iMusic.value || "lagu.mp3").trim(),
-        logo: (logoVal && !logoVal.startsWith("data:")) ? logoVal : "logo-baru.png",
+        logo: (iLogoUrl.value || "logo-baru.png").trim(),
         photos: photos.length ? photos : cur.photos
       };
       try { localStorage.setItem("fwp_d", JSON.stringify(next)); } catch {}
-      try {
-        const shareUrl = new URL(buildShareUrl(next));
-        shareUrl.searchParams.delete("view");
-        history.replaceState(null, "", shareUrl.pathname + shareUrl.search + shareUrl.hash);
-      } catch {}
       render(next);
-      tryPlayMusic();
-      alert("Tersimpan! Sekarang klik Link Tamu atau Share WA.");
+      alert("Tersimpan!");
     };
 
     bCp.onclick = async () => {
-      const link = buildShareUrl(getData());
+      const link = buildShortGuestUrl(getData());
       await navigator.clipboard?.writeText(link);
-      alert("Link tamu tersalin!");
+      alert("Link pendek tersalin:\n" + link);
     };
     bWa.onclick = () => {
       const d = getData();
-      const link = buildShareUrl(d);
+      const link = buildShortGuestUrl(d);
       const msg = `Undangan FIRST WHEELS PARTY - ${d.guest}\n${d.day} ${d.month} ${d.year} ${d.time}\n${d.place}\n${link}`;
       window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
     };
