@@ -75,6 +75,28 @@
       flex-direction: column;
       gap: 10px;
     }
+    .music-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0b1c3d;
+      color: #fff;
+      border: 2px solid var(--yellow);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .b-music {
+      background: var(--red);
+      color: var(--yellow);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
     .slide-wrap { position: relative; }
     .slide {
       width: 100%;
@@ -186,6 +208,10 @@
       <div class="guest" id="vGuest">Nama Undangan</div>
     </div>
     <div class="bd">
+      <div class="music-bar">
+        <span id="vMusicStatus">Musik: siap diputar</span>
+        <button class="b-music" id="bMusic" type="button">Play Musik</button>
+      </div>
       <div class="slide-wrap">
         <div class="slide" id="slide"></div>
         <div class="dots" id="dots"></div>
@@ -212,6 +238,7 @@
       <textarea id="iHope" rows="2" placeholder="Note / ajakan untuk tamu"></textarea>
       <input id="iLogoUrl" placeholder="Nama/URL Logo (mis. logo-baru.png)" />
       <input type="file" id="iLogoFile" accept="image/*" />
+      <input id="iMusic" placeholder="Nama/URL lagu MP3 (mis. lagu.mp3)" />
       <textarea id="iPhotos" rows="2" placeholder="Nama/URL foto slideshow, pisahkan koma (mis. foto7.jpeg, foto2.jpeg)"></textarea>
       <div class="r2">
         <button class="b-edit" id="bSave" type="button">Simpan</button>
@@ -220,6 +247,7 @@
     </div>
     <div class="chk"></div>
   </div>
+  <audio id="bgm" loop preload="metadata"></audio>
   <script>
     const PIN_KEY = "fwp_pin";
     const svgLogo = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180"><rect width="600" height="180" fill="#1547a8"/><path d="M50 110 Q300 20 550 75 L515 135 Q280 95 90 145 Z" fill="#e11d24" stroke="#fff" stroke-width="6"/><text x="305" y="102" text-anchor="middle" font-family="Impact,sans-serif" font-size="48" fill="#facc15">FIRST WHEELS</text><text x="485" y="158" text-anchor="middle" font-family="Impact,sans-serif" font-size="30" fill="#f97316">PARTY</text></svg>`);
@@ -232,27 +260,38 @@
       place: "Nyalian, Klungkung, Bali",
       hope: "Teman-teman jangan lupa datang ya di ulang tahun SANSAN yang pertama.",
       logo: "logo-baru.png",
+      music: "lagu.mp3",
       photos: ["foto7.jpeg", "foto2.jpeg", "foto3.jpeg", "foto4.jpeg", "foto5.jpeg", "foto8.jpeg", "foto9.jpeg"]
     };
     const qs = new URLSearchParams(location.search);
     if (qs.get("view") === "guest") card.classList.add("guest-mode");
-
-    function decodePayload(raw) {
-      if (!raw) return null;
-      return JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(raw)))));
-    }
 
     function getData() {
       try {
         const fromHash = location.hash && location.hash.startsWith("#d=") ? location.hash.slice(3) : "";
         const enc = qs.get("d") || fromHash;
         if (enc) {
-          const obj = JSON.parse(decodeURIComponent(escape(atob(enc))));
+          const obj = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(enc)))));
           return { ...DEF, ...obj };
         }
       } catch {}
       try { return { ...DEF, ...JSON.parse(localStorage.getItem("fwp_d") || "{}") }; }
       catch { return { ...DEF }; }
+    }
+
+    function syncMusicLabel() {
+      if (!bgm.src) {
+        vMusicStatus.textContent = "Musik: tidak diatur";
+        bMusic.textContent = "Play Musik";
+        return;
+      }
+      if (bgm.paused) {
+        vMusicStatus.textContent = "Musik: siap diputar";
+        bMusic.textContent = "Play Musik";
+      } else {
+        vMusicStatus.textContent = "Musik: sedang diputar";
+        bMusic.textContent = "Pause";
+      }
     }
 
     let timer = null;
@@ -268,6 +307,18 @@
       };
       vLogo.dataset.fb = "0";
       vLogo.src = (d.logo && d.logo.trim()) ? d.logo.trim() : "logo-baru.png";
+
+      const musicUrl = (d.music || "").trim();
+      if (musicUrl) {
+        if (bgm.getAttribute("data-src") !== musicUrl) {
+          bgm.setAttribute("data-src", musicUrl);
+          bgm.src = musicUrl;
+        }
+      } else {
+        bgm.removeAttribute("data-src");
+        bgm.removeAttribute("src");
+      }
+      syncMusicLabel();
 
       vGuest.textContent = d.guest;
       vDay.textContent = d.day; vMonth.textContent = d.month; vYear.textContent = d.year; vTime.textContent = d.time;
@@ -308,30 +359,41 @@
 
     render(getData());
 
+    bMusic.onclick = async () => {
+      if (!bgm.src) return alert("Belum ada file lagu di pengaturan.");
+      try {
+        if (bgm.paused) await bgm.play();
+        else bgm.pause();
+      } catch {
+        alert("Gagal memutar lagu. Cek nama file MP3 di GitHub.");
+      }
+      syncMusicLabel();
+    };
+    bgm.addEventListener("play", syncMusicLabel);
+    bgm.addEventListener("pause", syncMusicLabel);
+    bgm.addEventListener("error", () => {
+      vMusicStatus.textContent = "Musik: file tidak ditemukan";
+      bMusic.textContent = "Play Musik";
+    });
+
+    let unlocked = false;
+    card.addEventListener("pointerdown", () => {
+      if (unlocked || !bgm.src || !bgm.paused) return;
+      unlocked = true;
+      bgm.play().then(syncMusicLabel).catch(() => {});
+    }, { once: true });
+
     bEdit.onclick = () => {
       if (prompt("PIN (awal 1234):") !== (localStorage.getItem(PIN_KEY) || "1234")) return alert("PIN salah");
       const d = getData();
       iGuest.value = d.guest; iDay.value = d.day; iMonth.value = d.month; iYear.value = d.year; iTime.value = d.time;
       iPlace.value = d.place; iHope.value = d.hope;
       iLogoUrl.value = (d.logo || "").startsWith("data:") ? "logo-baru.png" : (d.logo || "logo-baru.png");
+      iMusic.value = d.music || "lagu.mp3";
       iPhotos.value = (d.photos || []).join(", ");
       ed.classList.add("open");
     };
     bLock.onclick = () => ed.classList.remove("open");
-
-    function compressDataUrl(dataUrl, maxW, quality, cb) {
-      const im = new Image();
-      im.onload = () => {
-        const scale = Math.min(1, maxW / im.width);
-        const cv = document.createElement("canvas");
-        cv.width = Math.round(im.width * scale);
-        cv.height = Math.round(im.height * scale);
-        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-        cb(cv.toDataURL("image/jpeg", quality));
-      };
-      im.onerror = () => cb(dataUrl);
-      im.src = dataUrl;
-    }
 
     function buildShareUrl(next) {
       const shareObj = {
@@ -342,10 +404,11 @@
         time: next.time,
         place: next.place,
         hope: next.hope,
+        music: next.music || "",
         photos: next.photos,
         logo: (next.logo && !next.logo.startsWith("data:")) ? next.logo : "logo-baru.png"
       };
-      const enc = btoa(unescape(encodeURIComponent(JSON.stringify(shareObj))));
+      const enc = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(shareObj)))));
       const u = new URL(location.href);
       u.searchParams.set("view", "guest");
       u.searchParams.set("v", String(Date.now()).slice(-5));
@@ -354,7 +417,7 @@
         u.hash = "";
       } else {
         u.searchParams.delete("d");
-        u.hash = "d=" + encodeURIComponent(enc);
+        u.hash = "d=" + enc;
       }
       return u.toString();
     }
@@ -362,36 +425,27 @@
     bSave.onclick = () => {
       const cur = getData();
       const photos = iPhotos.value.split(",").map(s => s.trim()).filter(Boolean);
-      const finish = (logoData) => {
-        const next = {
-          guest: iGuest.value.trim() || cur.guest,
-          day: iDay.value.trim() || cur.day,
-          month: iMonth.value.trim() || cur.month,
-          year: iYear.value.trim() || cur.year,
-          time: iTime.value.trim() || cur.time,
-          place: iPlace.value.trim() || cur.place,
-          hope: iHope.value.trim() || cur.hope,
-          logo: (logoData && !logoData.startsWith("data:")) ? logoData : "logo-baru.png",
-          photos: photos.length ? photos : cur.photos
-        };
-        try { localStorage.setItem("fwp_d", JSON.stringify(next)); } catch {}
-        try {
-          const shareUrl = new URL(buildShareUrl(next));
-          shareUrl.searchParams.delete("view");
-          history.replaceState(null, "", shareUrl.pathname + shareUrl.search + shareUrl.hash);
-        } catch {}
-        render(next);
-        alert("Tersimpan! Sekarang klik Link Tamu atau Share WA.");
+      const logoVal = iLogoUrl.value.trim();
+      const next = {
+        guest: iGuest.value.trim() || cur.guest,
+        day: iDay.value.trim() || cur.day,
+        month: iMonth.value.trim() || cur.month,
+        year: iYear.value.trim() || cur.year,
+        time: iTime.value.trim() || cur.time,
+        place: iPlace.value.trim() || cur.place,
+        hope: iHope.value.trim() || cur.hope,
+        music: iMusic.value.trim(),
+        logo: (logoVal && !logoVal.startsWith("data:")) ? logoVal : "logo-baru.png",
+        photos: photos.length ? photos : cur.photos
       };
-
-      const f = iLogoFile.files && iLogoFile.files[0];
-      if (f) {
-        const r = new FileReader();
-        r.onload = () => compressDataUrl(r.result, 500, 0.78, () => finish("logo-baru.png"));
-        r.readAsDataURL(f);
-      } else {
-        finish(iLogoUrl.value.trim() || cur.logo);
-      }
+      try { localStorage.setItem("fwp_d", JSON.stringify(next)); } catch {}
+      try {
+        const shareUrl = new URL(buildShareUrl(next));
+        shareUrl.searchParams.delete("view");
+        history.replaceState(null, "", shareUrl.pathname + shareUrl.search + shareUrl.hash);
+      } catch {}
+      render(next);
+      alert("Tersimpan! Sekarang klik Link Tamu atau Share WA.");
     };
 
     bCp.onclick = async () => {
@@ -407,4 +461,4 @@
     };
   </script>
 </body>
-</html> 
+</html>
