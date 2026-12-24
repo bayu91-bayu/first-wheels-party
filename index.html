@@ -209,7 +209,7 @@
     </div>
     <div class="bd">
       <div class="music-bar">
-        <span id="vMusicStatus">Musik: siap diputar</span>
+        <span id="vMusicStatus">Musik: memuat...</span>
         <button class="b-music" id="bMusic" type="button">Play Musik</button>
       </div>
       <div class="slide-wrap">
@@ -247,7 +247,7 @@
     </div>
     <div class="chk"></div>
   </div>
-  <audio id="bgm" loop preload="metadata"></audio>
+  <audio id="bgm" loop preload="auto"></audio>
   <script>
     const PIN_KEY = "fwp_pin";
     const svgLogo = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="180"><rect width="600" height="180" fill="#1547a8"/><path d="M50 110 Q300 20 550 75 L515 135 Q280 95 90 145 Z" fill="#e11d24" stroke="#fff" stroke-width="6"/><text x="305" y="102" text-anchor="middle" font-family="Impact,sans-serif" font-size="48" fill="#facc15">FIRST WHEELS</text><text x="485" y="158" text-anchor="middle" font-family="Impact,sans-serif" font-size="30" fill="#f97316">PARTY</text></svg>`);
@@ -266,6 +266,8 @@
     const qs = new URLSearchParams(location.search);
     if (qs.get("view") === "guest") card.classList.add("guest-mode");
 
+    let audioBroken = false;
+
     function getData() {
       try {
         const fromHash = location.hash && location.hash.startsWith("#d=") ? location.hash.slice(3) : "";
@@ -280,17 +282,38 @@
     }
 
     function syncMusicLabel() {
-      if (!bgm.src) {
+      if (!bgm.getAttribute("src")) {
         vMusicStatus.textContent = "Musik: tidak diatur";
         bMusic.textContent = "Play Musik";
         return;
       }
+      if (audioBroken) {
+        vMusicStatus.textContent = "Musik: file tidak ditemukan";
+        bMusic.textContent = "Coba Lagi";
+        return;
+      }
       if (bgm.paused) {
-        vMusicStatus.textContent = "Musik: siap diputar";
+        vMusicStatus.textContent = "Musik: ketuk layar / Play";
         bMusic.textContent = "Play Musik";
       } else {
         vMusicStatus.textContent = "Musik: sedang diputar";
         bMusic.textContent = "Pause";
+      }
+    }
+
+    async function tryPlayMusic(manual = false) {
+      const src = bgm.getAttribute("src");
+      if (!src) return;
+      audioBroken = false;
+      try {
+        bgm.load();
+        await bgm.play();
+        syncMusicLabel();
+      } catch {
+        if (manual && bgm.error) {
+          audioBroken = true;
+        }
+        syncMusicLabel();
       }
     }
 
@@ -309,13 +332,12 @@
       vLogo.src = (d.logo && d.logo.trim()) ? d.logo.trim() : "logo-baru.png";
 
       const musicUrl = (d.music || "").trim();
+      audioBroken = false;
       if (musicUrl) {
-        if (bgm.getAttribute("data-src") !== musicUrl) {
-          bgm.setAttribute("data-src", musicUrl);
-          bgm.src = musicUrl;
+        if (bgm.getAttribute("src") !== musicUrl) {
+          bgm.setAttribute("src", musicUrl);
         }
       } else {
-        bgm.removeAttribute("data-src");
         bgm.removeAttribute("src");
       }
       syncMusicLabel();
@@ -358,30 +380,32 @@
     }
 
     render(getData());
+    window.addEventListener("load", () => { tryPlayMusic(false); });
 
-    bMusic.onclick = async () => {
-      if (!bgm.src) return alert("Belum ada file lagu di pengaturan.");
-      try {
-        if (bgm.paused) await bgm.play();
-        else bgm.pause();
-      } catch {
-        alert("Gagal memutar lagu. Cek nama file MP3 di GitHub.");
+    bMusic.onclick = async (e) => {
+      e.stopPropagation();
+      if (!bgm.getAttribute("src")) return;
+      if (!bgm.paused) {
+        bgm.pause();
+        syncMusicLabel();
+      } else {
+        await tryPlayMusic(true);
       }
-      syncMusicLabel();
     };
     bgm.addEventListener("play", syncMusicLabel);
     bgm.addEventListener("pause", syncMusicLabel);
     bgm.addEventListener("error", () => {
-      vMusicStatus.textContent = "Musik: file tidak ditemukan";
-      bMusic.textContent = "Play Musik";
+      audioBroken = true;
+      syncMusicLabel();
     });
 
-    let unlocked = false;
-    card.addEventListener("pointerdown", () => {
-      if (unlocked || !bgm.src || !bgm.paused) return;
-      unlocked = true;
-      bgm.play().then(syncMusicLabel).catch(() => {});
-    }, { once: true });
+    const unlockAudio = () => {
+      if (bgm.getAttribute("src") && bgm.paused && !audioBroken) {
+        tryPlayMusic(false);
+      }
+    };
+    document.addEventListener("pointerdown", unlockAudio, { passive: true });
+    document.addEventListener("touchstart", unlockAudio, { passive: true });
 
     bEdit.onclick = () => {
       if (prompt("PIN (awal 1234):") !== (localStorage.getItem(PIN_KEY) || "1234")) return alert("PIN salah");
@@ -445,6 +469,7 @@
         history.replaceState(null, "", shareUrl.pathname + shareUrl.search + shareUrl.hash);
       } catch {}
       render(next);
+      tryPlayMusic(false);
       alert("Tersimpan! Sekarang klik Link Tamu atau Share WA.");
     };
 
