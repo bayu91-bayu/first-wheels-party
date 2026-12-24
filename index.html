@@ -234,7 +234,13 @@
       font-size: 13px;
     }
     .r2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .guest-mode .b-edit, .guest-mode .ed { display: none !important; }
+    .guest-mode .btns,
+    .guest-mode .b-edit,
+    .guest-mode .b-wa,
+    .guest-mode .b-cp,
+    .guest-mode .ed {
+      display: none !important;
+    }
   </style>
 </head>
 <body>
@@ -304,7 +310,9 @@
       photos: ["foto7.jpeg", "foto2.jpeg", "foto3.jpeg", "foto4.jpeg", "foto5.jpeg", "foto8.jpeg", "foto9.jpeg"]
     };
     const qs = new URLSearchParams(location.search);
-    if (qs.get("view") === "guest") card.classList.add("guest-mode");
+    const hasSharePayload = Boolean(qs.get("d") || (location.hash && location.hash.startsWith("#d=")));
+    const isGuestView = qs.get("view") === "guest" || (hasSharePayload && qs.get("host") !== "1");
+    if (isGuestView) card.classList.add("guest-mode");
 
     function getData() {
       try {
@@ -320,9 +328,12 @@
     }
 
     async function tryPlayMusic() {
-      const src = bgm.getAttribute("src");
+      const src = (bgm.getAttribute("src") || "lagu.mp3").trim();
       if (!src) return;
+      bgm.muted = false;
+      bgm.volume = 1;
       try {
+        if (bgm.readyState === 0) bgm.load();
         await bgm.play();
       } catch {}
     }
@@ -350,8 +361,9 @@
       setLogo(sLogo);
 
       const musicUrl = (d.music || "lagu.mp3").trim();
-      if (bgm.getAttribute("src") !== musicUrl) {
-        bgm.setAttribute("src", musicUrl);
+      if (bgm.dataset.src !== musicUrl) {
+        bgm.dataset.src = musicUrl;
+        bgm.innerHTML = `<source src="${musicUrl}" type="audio/mpeg"><source src="lagu.opus" type="audio/ogg; codecs=opus">`;
         bgm.load();
       }
 
@@ -401,7 +413,7 @@
     };
 
     const unlockAudio = () => {
-      if (bgm.getAttribute("src") && bgm.paused) {
+      if (bgm.paused) {
         tryPlayMusic();
       }
     };
@@ -435,6 +447,7 @@
       };
       const enc = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(shareObj)))));
       const u = new URL(location.href);
+      u.searchParams.delete("host");
       u.searchParams.set("view", "guest");
       u.searchParams.set("v", String(Date.now()).slice(-5));
       if (enc.length < 3500) {
